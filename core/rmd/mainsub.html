@@ -23,8 +23,17 @@ $if(mainsub-mathjax-url)$
 <script>
 /* Loaded by a script, so self-contained files do not embed MathJax (fonts would be missing anyway). */
 (function () {
+  var url = "$mainsub-mathjax-url$";
+  /* MathJax 4 fetches its fonts from cdn.jsdelivr.net unless told otherwise; take them
+     from the same mirror as the script (".../npm/mathjax@4/..." -> ".../npm/@mathjax"). */
+  var m = url.match(/^(.*\/)mathjax@[^\/]+\//);
+  if (m) {
+    var mj = window.MathJax = window.MathJax || {};
+    mj.loader = mj.loader || {}; mj.loader.paths = mj.loader.paths || {};
+    if (!mj.loader.paths.fonts) mj.loader.paths.fonts = m[1] + "@mathjax";
+  }
   var s = document.createElement("script");
-  s.src = "$mainsub-mathjax-url$"; s.async = true;
+  s.src = url; s.async = true;
   document.head.appendChild(s);
 })();
 </script>
@@ -93,7 +102,8 @@ $endfor$
       }
     });
   }, { rootMargin: "0px 0px -75% 0px" });
-  document.querySelectorAll("main section[id]").forEach(function (s) { obs.observe(s); });
+  /* html4 output (needed by bookdown) wraps sections in <div class="section">, not <section> */
+  document.querySelectorAll("main section[id], main div.section[id]").forEach(function (s) { obs.observe(s); });
 })();
 </script>
 </body>

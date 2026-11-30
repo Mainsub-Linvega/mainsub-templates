@@ -107,19 +107,26 @@ pdf_report <- function(toc = FALSE, number_sections = TRUE, fig_width = 6.2, fig
 #' resolution (and squeezed with pngquant when it is installed), maths through
 #' MathJax 4 loaded from a CDN. A typical report is a few hundred kilobytes.
 #'
-#' @param toc,number_sections As in [rmarkdown::html_document()].
+#' @param toc,toc_depth,number_sections As in [rmarkdown::html_document()].
 #' @param code_folding `"hide"` (default), `"show"` or `"none"`. Per chunk: `code_folding: show`.
 #' @param self_contained Embed figures and CSS into the single .html file.
 #' @param fig_width,fig_height Figure size in inches.
 #' @param dpi,fig_retina Figure resolution: 96 x 2 gives crisp figures at a modest size.
-#' @param mathjax URL of the MathJax 4 script; `NULL` turns maths rendering off.
-#' @param pandoc_args,... Passed on to [rmarkdown::html_document_base()].
+#' @param mathjax URL of the MathJax 4 script; `NULL` turns maths rendering off. A mirror
+#'   of the npm layout (`.../npm/mathjax@4/tex-chtml.js`) also serves the fonts.
+#' @param pandoc_args Extra pandoc arguments.
+#' @param ... Options this format does not know (e.g. `toc_float`): they would have no
+#'   effect, so a warning names them instead of dropping them silently.
 #' @export
-html_report <- function(toc = TRUE, number_sections = TRUE, code_folding = c("hide", "show", "none"),
+html_report <- function(toc = TRUE, toc_depth = 3, number_sections = TRUE, code_folding = c("hide", "show", "none"),
                         self_contained = TRUE, fig_width = 7, fig_height = 4.2, dpi = 96, fig_retina = 2,
                         mathjax = "https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js",
                         pandoc_args = NULL, ...) {
   code_folding <- match.arg(code_folding)
+  unused <- names(list(...))
+  if (length(unused))
+    warning("mainsub::html_report() ignores these options: ", paste(unused, collapse = ", "),
+            call. = FALSE)
   base <- function(..., number_sections = TRUE, pandoc_args = NULL) {
     args <- c(
       "--template", res_file("mainsub.html"),
@@ -128,7 +135,7 @@ html_report <- function(toc = TRUE, number_sections = TRUE, code_folding = c("hi
       "--lua-filter", res_file("mainsub.lua"),
       "--lua-filter", res_file("mainsub-post.lua"),
       "--metadata", "abstract-title=Abstract",
-      if (toc) c("--toc", "--toc-depth", "3"),
+      if (toc) c("--toc", "--toc-depth", as.character(toc_depth)),
       if (number_sections) "--number-sections",
       if (!is.null(mathjax)) c("--mathjax", "--include-in-header", res_file("mathjax-config.html"),
                                "--variable", paste0("mainsub-mathjax-url=", mathjax)),

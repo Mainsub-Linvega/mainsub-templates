@@ -90,9 +90,18 @@ table, table.table { width: auto; border-collapse: collapse; margin: 1.4em auto;
   font-variant-numeric: tabular-nums lining-nums;
   border-top: 1.5px solid var(--ms-ink) !important; border-bottom: 1.5px solid var(--ms-ink) !important; }
 table caption { caption-side: top; padding: 0 0 .6em; }
-thead th, thead td { border-bottom: 1px solid var(--ms-ink) !important; font-weight: 600; }
-th, td { padding: .38em .8em; border: 0; background: none !important; box-shadow: none !important; }
+thead th, thead td { border-bottom: 1px solid var(--ms-ink) !important; font-weight: 600;
+  vertical-align: bottom; }
+/* Body text runs at 1.8 for Chinese; cells need a tighter leading, or every
+   wrapped cell turns a row into a block of air. */
+th, td { padding: .4em .7em; line-height: 1.5; vertical-align: baseline; border: 0;
+  background: none !important; box-shadow: none !important; }
+:is(th, td):first-child { padding-left: .2em; }
+:is(th, td):last-child { padding-right: .2em; }
 tbody tr, tbody td, tbody th { border: 0 !important; }
+/* A column with no alignment set is left-aligned, header included (as in the PDF);
+   without this the browser centres the header over left-aligned cells. */
+th:not([align]) { text-align: start; }
 
 /* ---------------------------------------------------------------- code */
 pre, code, kbd, samp { font-family: var(--ms-mono); }
@@ -182,3 +191,16 @@ span.theorem, span.lemma, span.corollary, span.proposition, span.conjecture,
 span.definition, span.example, span.exercise, span.hypothesis { font-style: normal; }
 /* a table caption cannot be wider than its table: give captioned tables some room */
 table:has(> caption) { min-width: 60%; }
+/* Tables (see mainsub.lua): columns sized by content, short columns kept on one
+   line, and a table wider than the text scrolls in its own box. */
+.ms-table { overflow-x: auto; margin: 1.4em 0; container-type: inline-size; }
+/* a caption is as wide as its table: over a scrolling table, centre it on the visible part */
+.ms-table > table > caption { max-width: 100cqi; }
+.ms-table > table { margin: 0 auto; }
+.ms-nw { white-space: nowrap; }
+.ms-table :is(td, th):not(.ms-nw) { min-width: 7em; }   /* a wrapping column never shrinks to 2 characters */
+/* dense tables (7+ columns): smaller type and tighter cells before resorting to scrolling */
+.ms-table > table:has(> thead > tr > :nth-child(7)) { font-size: .84em; }
+.ms-table > table:has(> thead > tr > :nth-child(7)) :is(th, td) { padding-left: .5em; padding-right: .5em; }
+/* knitr writes a figure without fig.cap as a bare <p><img></p>: give it figure spacing */
+main p:has(> img:only-child) { margin: 1.8em 0; }

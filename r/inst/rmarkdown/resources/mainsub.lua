@@ -11,6 +11,8 @@ R Markdown formats.
 3. Small HTML. Figures that knitr/Jupyter wrote into *_files/ are squeezed with
    pngquant (if installed) before they are embedded. Your own images are never
    touched. Turn off with   mainsub-pngquant: false
+4. Readable R Markdown tables in HTML: columns sized by their content, short
+   columns kept on one line, a table wider than the text scrolls in its own box.
 --]]
 
 local is_quarto = (quarto ~= nil and quarto.utils ~= nil)
@@ -207,6 +209,66 @@ local cjk_breaks = {
   end,
 }
 
+-- ------------------------------------------------------------------ HTML tables
+-- A pipe table whose source lines are long (knitr::kable always writes them so)
+-- gets relative column widths from the dashes plus style="width:100%". On a
+-- 44rem page that squeezes short columns until "未复现" stacks one character
+-- per line. Here: let the browser size columns from their content, keep short
+-- columns on one line (class ms-nw), and give wide tables a scrolling box.
+local NOWRAP_MAX = 20          -- display width; a CJK character counts 2
+
+local function display_width(s)
+  local w = 0
+  for _, c in utf8.codes(s) do w = w + ((cjk(c) or (c >= 0xAC00 and c <= 0xD7AF)) and 2 or 1) end
+  return w
+end
+
+-- maths counts roughly as it shows: "\lVert\mathrm{Bias}\rVert_2^2" as "Bias22", not 30 characters
+local function cell_width(cell)
+  local plain = pandoc.Blocks(cell.contents):walk({
+    Math = function(m) return pandoc.Str((m.text:gsub("\\%a+", ""):gsub("[%s{}^_]", ""))) end,
+  })
+  return display_width(pandoc.utils.stringify(plain))
+end
+
+-- f(cell, column) for every cell. The column allows for row and column spans
+-- (grid tables), so a cell after a spanning one is not counted a column off.
+local function each_cell(tbl, f)
+  local function section(rows)
+    local busy = {}             -- busy[c]: rows still covered by a row span from above
+    for _, r in ipairs(rows) do
+      local c = 1
+      for _, cell in ipairs(r.cells) do
+        while (busy[c] or 0) > 0 do c = c + 1 end
+        f(cell, c)
+        for k = c, c + cell.col_span - 1 do busy[k] = cell.row_span end
+        c = c + cell.col_span
+      end
+      for k, n in pairs(busy) do busy[k] = n - 1 end
+    end
+  end
+  section(tbl.head.rows)
+  for _, body in ipairs(tbl.bodies) do section(body.head); section(body.body) end
+  section(tbl.foot.rows)
+end
+
+local function html_table(tbl)
+  local widest = {}
+  for i, spec in ipairs(tbl.colspecs) do
+    widest[i] = 0
+    tbl.colspecs[i] = { spec[1], pandoc.ColWidthDefault }
+  end
+  each_cell(tbl, function(cell, c)
+    if cell.col_span == 1 and widest[c] then
+      widest[c] = math.max(widest[c], cell_width(cell))
+    end
+  end)
+  each_cell(tbl, function(cell, c)
+    if cell.col_span == 1 and (widest[c] or math.huge) <= NOWRAP_MAX then cell.classes:insert("ms-nw") end
+  end)
+  return pandoc.Div({ tbl }, pandoc.Attr("", { "ms-table" }))
+end
+
 -- ------------------------------------------------------------------ main
 function Pandoc(doc)
   local meta = doc.meta
@@ -279,6 +341,11 @@ function Pandoc(doc)
       end
     end,
   })
+
+  -- R Markdown HTML tables (Quarto sizes and wraps its tables itself)
+  if is_format("html") and not is_quarto then
+    doc.blocks = doc.blocks:walk({ Table = html_table })
+  end
 
   -- smaller HTML
   if is_format("html") and meta["mainsub-pngquant"] ~= false and have_pngquant() then

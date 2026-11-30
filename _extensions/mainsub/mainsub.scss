@@ -139,9 +139,18 @@ table, table.table { width: auto; border-collapse: collapse; margin: 1.4em auto;
   font-variant-numeric: tabular-nums lining-nums;
   border-top: 1.5px solid var(--ms-ink) !important; border-bottom: 1.5px solid var(--ms-ink) !important; }
 table caption { caption-side: top; padding: 0 0 .6em; }
-thead th, thead td { border-bottom: 1px solid var(--ms-ink) !important; font-weight: 600; }
-th, td { padding: .38em .8em; border: 0; background: none !important; box-shadow: none !important; }
+thead th, thead td { border-bottom: 1px solid var(--ms-ink) !important; font-weight: 600;
+  vertical-align: bottom; }
+/* Body text runs at 1.8 for Chinese; cells need a tighter leading, or every
+   wrapped cell turns a row into a block of air. */
+th, td { padding: .4em .7em; line-height: 1.5; vertical-align: baseline; border: 0;
+  background: none !important; box-shadow: none !important; }
+:is(th, td):first-child { padding-left: .2em; }
+:is(th, td):last-child { padding-right: .2em; }
 tbody tr, tbody td, tbody th { border: 0 !important; }
+/* A column with no alignment set is left-aligned, header included (as in the PDF);
+   without this the browser centres the header over left-aligned cells. */
+th:not([align]) { text-align: start; }
 
 /* ---------------------------------------------------------------- code */
 pre, code, kbd, samp { font-family: var(--ms-mono); }

@@ -6,6 +6,7 @@
 \usage{
 html_report(
   toc = TRUE,
+  toc_depth = 3,
   number_sections = TRUE,
   code_folding = c("hide", "show", "none"),
   self_contained = TRUE,
@@ -19,7 +20,7 @@ html_report(
 )
 }
 \arguments{
-\item{toc, number_sections}{As in [rmarkdown::html_document()].}
+\item{toc, toc_depth, number_sections}{As in [rmarkdown::html_document()].}
 
 \item{code_folding}{`"hide"` (default), `"show"` or `"none"`. Per chunk: `code_folding: show`.}
 
@@ -29,9 +30,13 @@ html_report(
 
 \item{dpi, fig_retina}{Figure resolution: 96 x 2 gives crisp figures at a modest size.}
 
-\item{mathjax}{URL of the MathJax 4 script; `NULL` turns maths rendering off.}
+\item{mathjax}{URL of the MathJax 4 script; `NULL` turns maths rendering off. A mirror
+of the npm layout (`.../npm/mathjax@4/tex-chtml.js`) also serves the fonts.}
 
-\item{pandoc_args, ...}{Passed on to [rmarkdown::html_document_base()].}
+\item{pandoc_args}{Extra pandoc arguments.}
+
+\item{...}{Options this format does not know (e.g. `toc_float`): they would have no
+effect, so a warning names them instead of dropping them silently.}
 }
 \description{
 No Bootstrap and no jQuery: one stylesheet, a dozen lines of script for the

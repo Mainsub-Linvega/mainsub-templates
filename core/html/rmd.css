@@ -34,3 +34,16 @@ span.theorem, span.lemma, span.corollary, span.proposition, span.conjecture,
 span.definition, span.example, span.exercise, span.hypothesis { font-style: normal; }
 /* a table caption cannot be wider than its table: give captioned tables some room */
 table:has(> caption) { min-width: 60%; }
+/* Tables (see mainsub.lua): columns sized by content, short columns kept on one
+   line, and a table wider than the text scrolls in its own box. */
+.ms-table { overflow-x: auto; margin: 1.4em 0; container-type: inline-size; }
+/* a caption is as wide as its table: over a scrolling table, centre it on the visible part */
+.ms-table > table > caption { max-width: 100cqi; }
+.ms-table > table { margin: 0 auto; }
+.ms-nw { white-space: nowrap; }
+.ms-table :is(td, th):not(.ms-nw) { min-width: 7em; }   /* a wrapping column never shrinks to 2 characters */
+/* dense tables (7+ columns): smaller type and tighter cells before resorting to scrolling */
+.ms-table > table:has(> thead > tr > :nth-child(7)) { font-size: .84em; }
+.ms-table > table:has(> thead > tr > :nth-child(7)) :is(th, td) { padding-left: .5em; padding-right: .5em; }
+/* knitr writes a figure without fig.cap as a bare <p><img></p>: give it figure spacing */
+main p:has(> img:only-child) { margin: 1.8em 0; }
