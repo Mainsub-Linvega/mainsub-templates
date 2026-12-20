@@ -283,6 +283,7 @@
 \long\def\mainsub@abstract{}
 
 \newcommand\mainsubtitleblock{%
+  \global\@topnum\z@ % as in article: no float above the title on its page
   \begingroup
     \raggedright\parindent\z@
     \vspace*{-1.2\baselineskip}%
