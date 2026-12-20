@@ -87,6 +87,10 @@ plt.style.use("path/to/mainsub-templates/python/mainsub.mplstyle")
 * **公式编号**：只有带标签的公式才编号。
 * **中文交叉引用**：Quarto 中 `第 -@sec-model 节` 输出“第 2 节”，`由 @eq-x 及` 输出“由式 (1) 及”；
   LaTeX 中写 `由\cref{eq:x} 及`。
+* **算法、原位图表与代码**（LaTeX 类）：`algorithm` 是带横线的浮动体，用 `\begin{algsteps}` 和 `\algstep[层级]{...}`
+  写带行号的步骤，用 `\algkw{for}` 标关键字；改用 `algorithm2e` 或 `algorithm` 宏包也不冲突。`figurehere` 和 `tablehere`
+  （R Markdown 与 Quarto 的 PDF 路线同样可用）留在书写位置，标题与内容不会分在两页。`language=R` 的代码只加粗 R 的保留字；
+  `style=appendix` 用于附录中的完整代码。
 * **参考文献**：中文默认 GB/T 7714-2015 著者-出版年制，英文默认作者-年份制；可用 `csl:` 替换。
 * **中文字体**：依次查找 Noto / 思源、宋体、Fandol。安装[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)后，
   中文强调使用楷体，否则使用黑体。

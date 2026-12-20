@@ -89,6 +89,11 @@ Font presets: `newcm` (default, New Computer Modern), `libertinus`, `stix` (STIX
 * **Equation numbers**: only labelled equations are numbered.
 * **Chinese cross-references**: in Quarto, `第 -@sec-model 节` gives 第 2 节 and `由 @eq-x 及` gives
   由式 (1) 及; in LaTeX, write `由\cref{eq:x} 及`.
+* **Algorithms, fixed figures and code** (LaTeX class): `algorithm` is a ruled float; number its steps
+  with `\begin{algsteps}` and `\algstep[level]{...}`, and mark keywords with `\algkw{for}`. Loading
+  `algorithm2e` or `algorithm` instead still works. `figurehere` and `tablehere` (also in the R Markdown
+  and Quarto PDF routes) stay where they are written and keep the caption on the same page as the body.
+  `language=R` listings bold only R's reserved words; `style=appendix` sets full code for an appendix.
 * **Citations**: Chinese documents default to GB/T 7714-2015 author-date, English ones to author-year;
   set `csl:` to change it.
 * **CJK fonts** are looked up in order: Noto / Source Han, Songti, Fandol. With

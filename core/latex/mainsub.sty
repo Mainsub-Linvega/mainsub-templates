@@ -356,6 +356,16 @@
 \AddToHook{env/table/begin}{\small}
 \AddToHook{env/longtable/begin}{\small}
 \AddToHook{env/CSLReferences/begin}{\small\raggedright}
+% figurehere / tablehere: stay exactly where they are written and never split the
+% caption from the body across a page break. Use \caption and \label as in a float.
+% Prefer figure / table unless the position matters more than filling the page.
+\AddToHook{begindocument/before}{%
+  \ProvideDocumentEnvironment{figurehere}{}
+    {\begin{center}\begin{minipage}{\linewidth}\centering\captionsetup{type=figure}}
+    {\end{minipage}\end{center}}%
+  \ProvideDocumentEnvironment{tablehere}{}
+    {\begin{center}\begin{minipage}{\linewidth}\centering\small\captionsetup{type=table}}
+    {\end{minipage}\end{center}}}
 
 %% ---------------------------------------------------------------- lists, footnotes, code
 \RequirePackage{enumitem}
